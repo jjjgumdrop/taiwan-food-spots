@@ -105,6 +105,8 @@ p b{font-weight:700}
 @media (prefers-color-scheme:dark){.btn-t{background:#f2ece2;color:#1c1915}}
 .btn-m{background:linear-gradient(120deg,#1a56db,#0e7c7b);color:#fff}
 .btn-ig{background:linear-gradient(120deg,#f9ce34,#ee2a7b 55%,#6228d7);color:#fff}
+.btn-book{background:linear-gradient(120deg,#b45309,#92400e);color:#fff}
+.btns{flex-wrap:wrap}.btns a{min-width:calc(50% - 5px)}
 
 /* ---------- States ---------- */
 .state{grid-column:1/-1;text-align:center;padding:64px 20px;color:var(--mut)}
@@ -121,7 +123,7 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
   <div class="hero-in">
     <span class="kicker">✦ THREADS／IG 口碑精選 · 每天自動更新</span>
     <h1>台灣美食景點口袋清單</h1>
-    <p class="sub">收錄 Threads／IG 推薦，持續擴充更多縣市，未來加入旅遊規劃。目前收錄高雄、屏東、花蓮、台東、宜蘭，每縣市美食 50 項＋景點 50 項，附推薦原因、必點必看與地圖連結。</p>
+    <p class="sub">收錄 Threads／IG 推薦，持續擴充更多縣市，未來加入旅遊規劃。目前收錄高雄、屏東、花蓮、台東、宜蘭，每縣市美食 100 項＋景點 100 項，附推薦原因、必點必看、預約方式與地圖連結。</p>
     <div class="stats" id="stats">
       <div class="stat"><b>–</b><span>總收錄</span></div>
       <div class="stat"><b>–</b><span>美食</span></div>
@@ -148,7 +150,7 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
 
 <div id="count"></div>
 <main id="list"><div class="state"><div class="spinner"></div><p>清單載入中…</p></div></main>
-<footer>資料來源：Threads 公開貼文討論＋Google／地點評分交叉查證，評分為收錄當下快照，出發前請再確認營業時間與公休日。<br>點「脆文」看原始討論，點「Google 地圖」直接導航。</footer>
+<footer>資料來源：Threads／IG 公開貼文討論＋Google／地點評分交叉查證，評分為收錄當下快照，出發前請再確認營業時間與公休日。<br>點「脆文」或「IG 推薦」看原始討論，點「Google 地圖」直接導航，需要預約的點「線上預約」。</footer>
 
 <script>
 let DATA=[];
@@ -173,8 +175,9 @@ function render(){
   ${d.highlights&&d.highlights.length?`<div class="lbl">${d.type==="美食"?"必點":"必看"}</div><div class="hl">${d.highlights.map(h=>`<span>${esc(h)}</span>`).join("")}</div>`:""}
   ${d.suitable?`<p><b>適合：</b>${esc(d.suitable)}</p>`:""}
   ${d.caution?`<p><b>注意：</b>${esc(d.caution)}</p>`:""}
+  ${d.booking_note?`<p><b>預約：</b>${esc(d.booking_note)}</p>`:""}
   ${d.tags&&d.tags.length?`<div class="tags">${d.tags.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`:""}
-  <div class="btns"><a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a>${d.ig_url?`<a class="btn-ig" href="${esc(d.ig_url)}" target="_blank" rel="noopener">IG 推薦</a>`:""}<a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a></div>
+  <div class="btns">${d.threads_url?`<a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a>`:""}${d.ig_url?`<a class="btn-ig" href="${esc(d.ig_url)}" target="_blank" rel="noopener">IG 推薦</a>`:""}<a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a>${d.booking_url?`<a class="btn-book" href="${esc(d.booking_url)}" target="_blank" rel="noopener">線上預約</a>`:""}</div>
  </article>`).join("")
  :`<div class="state"><div class="big">🗺️</div><p>沒有符合條件的項目，換個篩選或關鍵字試試。</p></div>`;
 }

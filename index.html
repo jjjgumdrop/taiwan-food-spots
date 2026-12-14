@@ -46,6 +46,12 @@ h1{font-size:clamp(27px,5.4vw,42px);line-height:1.22;margin:16px 0 10px;font-wei
   padding:10px 18px 9px;backdrop-filter:blur(5px);min-width:104px}
 .stat b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:rgba(255,240,224,.88);letter-spacing:.06em}
+.share-btn{margin-top:18px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;
+  border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:700;font-family:inherit;
+  backdrop-filter:blur(4px);transition:background .15s,transform .13s}
+.share-btn:hover{background:rgba(255,255,255,.28)}
+.share-btn:active{transform:scale(.97)}
 .wave{display:block;width:100%;height:34px;margin-bottom:-1px}
 .wave path{fill:var(--bg)}
 
@@ -137,6 +143,7 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
       <div class="stat"><b>–</b><span>景點</span></div>
       <div class="stat"><b>5</b><span>縣市</span></div>
     </div>
+    <button class="share-btn" id="copy-share" type="button">🔗 複製分享連結</button>
   </div>
   <svg class="wave" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0,20 C240,34 480,2 720,12 C960,22 1200,30 1440,10 L1440,34 L0,34 Z"/></svg>
 </header>
@@ -160,6 +167,25 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
 <footer>資料來源：Threads／IG 公開貼文討論＋Google／地點評分交叉查證，評分為收錄當下快照，出發前請再確認營業時間與公休日。<br>點「脆文」或「IG 推薦」看原始討論，點「Google 地圖」直接導航，需要預約的點「線上預約」。</footer>
 
 <script>
+// 自動在網址加上當下時間參數 ?v=YYYY-MM-DD-HHmmss（本地時間），避免分享預覽/快取看到舊版；不重新載入
+const stampStr=()=>{const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;};
+const todayStr=stampStr();
+try{
+  const u=new URL(location.href);
+  u.searchParams.set("v",todayStr);
+  history.replaceState(null,"",u);
+}catch(e){}
+// 複製含當下時分秒參數的分享連結（按下時重新產生）
+document.getElementById("copy-share").addEventListener("click",async e=>{
+  const btn=e.currentTarget,orig=btn.textContent;
+  const link=`${location.origin}${location.pathname}?v=${stampStr()}`;
+  try{await navigator.clipboard.writeText(link);}
+  catch(_){const t=document.createElement("textarea");t.value=link;document.body.appendChild(t);
+    t.select();document.execCommand("copy");t.remove();}
+  btn.textContent="✓ 已複製，去貼給朋友吧";
+  setTimeout(()=>btn.textContent=orig,2200);
+});
 let DATA=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -188,7 +214,7 @@ function render(){
  </article>`).join("")
  :`<div class="state"><div class="big">🗺️</div><p>沒有符合條件的項目，換個篩選或關鍵字試試。</p></div>`;
 }
-fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
+fetch(`data.json?v=${todayStr}`,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
  DATA=d;
  const food=d.filter(x=>x.type==="美食").length,spot=d.length-food;
  $("stats").innerHTML=

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Threads 五縣市美食景點清單</title>
-<meta name="description" content="高雄、屏東、花蓮、台東、宜蘭——Threads 討論度高、評價好的美食與景點，每縣市美食50＋景點50，每天自動更新。">
+<title>台灣美食景點口袋清單</title>
+<meta name="description" content="收錄 Threads／IG 推薦的台灣美食與景點，持續擴充更多縣市，未來加入旅遊規劃，每天自動更新。">
 <style>
 :root{
   --bg:#faf6ef;--card:#ffffff;--ink:#26221c;--mut:#7a7264;--line:#eadfce;
@@ -104,6 +104,7 @@ p b{font-weight:700}
 .btn-t{background:#141210;color:#fff}
 @media (prefers-color-scheme:dark){.btn-t{background:#f2ece2;color:#1c1915}}
 .btn-m{background:linear-gradient(120deg,#1a56db,#0e7c7b);color:#fff}
+.btn-ig{background:linear-gradient(120deg,#f9ce34,#ee2a7b 55%,#6228d7);color:#fff}
 
 /* ---------- States ---------- */
 .state{grid-column:1/-1;text-align:center;padding:64px 20px;color:var(--mut)}
@@ -118,9 +119,9 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
 <body>
 <header class="hero">
   <div class="hero-in">
-    <span class="kicker">✦ THREADS 口碑精選 · 每天自動更新</span>
-    <h1>五縣市美食景點清單</h1>
-    <p class="sub">高雄、屏東、花蓮、台東、宜蘭——從 Threads 討論度與實際評價交叉查證，每縣市美食 50 項＋景點 50 項，附推薦原因、必點必看與地圖連結。</p>
+    <span class="kicker">✦ THREADS／IG 口碑精選 · 每天自動更新</span>
+    <h1>台灣美食景點口袋清單</h1>
+    <p class="sub">收錄 Threads／IG 推薦，持續擴充更多縣市，未來加入旅遊規劃。目前收錄高雄、屏東、花蓮、台東、宜蘭，每縣市美食 50 項＋景點 50 項，附推薦原因、必點必看與地圖連結。</p>
     <div class="stats" id="stats">
       <div class="stat"><b>–</b><span>總收錄</span></div>
       <div class="stat"><b>–</b><span>美食</span></div>
@@ -139,6 +140,7 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
     <select id="f-tag" aria-label="情境標籤"><option value="">全部情境</option></select>
     <select id="f-rate" aria-label="最低評分"><option value="0">不限評分</option><option value="4.2">4.2 分以上</option><option value="4.5">4.5 分以上</option></select>
     <select id="f-sort" aria-label="排序"><option value="city">依縣市</option><option value="rating">評分高到低</option><option value="new">最新收錄</option></select>
+    <select id="f-ig" aria-label="IG 推薦"><option value="">不限 IG</option><option value="1">只看有 IG 推薦</option></select>
     <input type="search" id="f-q" placeholder="🔍 搜尋店名、地區、必點…">
   </div>
   <div class="chips" id="city-chips"></div>
@@ -155,9 +157,9 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const rateNum=r=>parseFloat(String(r).split(/[–-]/)[0])||0;
 function fill(id,vals){const el=$(id);[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant")).forEach(v=>{const o=document.createElement("option");o.textContent=v;o.value=v;el.appendChild(o);});}
 function render(){
- const city=$("f-city").value,type=$("f-type").value,sub=$("f-sub").value,tag=$("f-tag").value,min=+$("f-rate").value,q=$("f-q").value.trim(),sort=$("f-sort").value;
+ const city=$("f-city").value,type=$("f-type").value,sub=$("f-sub").value,tag=$("f-tag").value,min=+$("f-rate").value,q=$("f-q").value.trim(),sort=$("f-sort").value,igOnly=$("f-ig").value;
  document.querySelectorAll("#city-chips .chip").forEach(c=>c.classList.toggle("on",c.dataset.city===city));
- let rows=DATA.filter(d=>(!city||d.city===city)&&(!type||d.type===type)&&(!sub||d.subcategory===sub)&&(!tag||(d.tags||[]).includes(tag))&&rateNum(d.rating)>=min&&(!q||JSON.stringify(d).includes(q)));
+ let rows=DATA.filter(d=>(!city||d.city===city)&&(!type||d.type===type)&&(!sub||d.subcategory===sub)&&(!tag||(d.tags||[]).includes(tag))&&rateNum(d.rating)>=min&&(!igOnly||d.ig_url)&&(!q||JSON.stringify(d).includes(q)));
  if(sort==="rating")rows.sort((a,b)=>rateNum(b.rating)-rateNum(a.rating));
  else if(sort==="new")rows.sort((a,b)=>String(b.date_added).localeCompare(String(a.date_added)));
  else rows.sort((a,b)=>a.city.localeCompare(b.city,"zh-Hant")||a.type.localeCompare(b.type,"zh-Hant"));
@@ -172,7 +174,7 @@ function render(){
   ${d.suitable?`<p><b>適合：</b>${esc(d.suitable)}</p>`:""}
   ${d.caution?`<p><b>注意：</b>${esc(d.caution)}</p>`:""}
   ${d.tags&&d.tags.length?`<div class="tags">${d.tags.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`:""}
-  <div class="btns"><a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a><a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a></div>
+  <div class="btns"><a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a>${d.ig_url?`<a class="btn-ig" href="${esc(d.ig_url)}" target="_blank" rel="noopener">IG 推薦</a>`:""}<a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a></div>
  </article>`).join("")
  :`<div class="state"><div class="big">🗺️</div><p>沒有符合條件的項目，換個篩選或關鍵字試試。</p></div>`;
 }
@@ -183,7 +185,7 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}
   `<div class="stat"><b>${d.length}</b><span>總收錄</span></div>`+
   `<div class="stat"><b>${food}</b><span>🍜 美食</span></div>`+
   `<div class="stat"><b>${spot}</b><span>📷 景點</span></div>`+
-  `<div class="stat"><b>5</b><span>縣市</span></div>`;
+  `<div class="stat"><b>${new Set(d.map(x=>x.city)).size}</b><span>縣市</span></div>`;
  fill("f-city",d.map(x=>x.city));fill("f-sub",d.map(x=>x.subcategory));fill("f-tag",d.flatMap(x=>x.tags||[]));
  const chips=$("city-chips"),counts={};
  d.forEach(x=>counts[x.city]=(counts[x.city]||0)+1);
@@ -192,7 +194,7 @@ fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}
    b.innerHTML=esc(c||"全部縣市")+`<small>${c?counts[c]:d.length}</small>`;
    b.onclick=()=>{$("f-city").value=c;render();window.scrollTo({top:document.querySelector(".bar").offsetTop,behavior:"smooth"});};
    chips.appendChild(b);});
- ["f-city","f-type","f-sub","f-tag","f-rate","f-sort"].forEach(id=>$(id).addEventListener("change",render));
+ ["f-city","f-type","f-sub","f-tag","f-rate","f-sort","f-ig"].forEach(id=>$(id).addEventListener("change",render));
  $("f-q").addEventListener("input",render);
  render();
 }).catch(()=>{$("list").innerHTML=`<div class="state"><div class="big">😵</div><p>資料載入失敗，請重新整理頁面。</p></div>`;$("count").textContent="";});

@@ -1,6 +1,6 @@
 # 台灣美食景點口袋清單
 
-## 👉 網站連結：https://huicidong.github.io/taiwan-food-spots/
+## 👉 網站連結：https://funpocket.github.io/taiwan-food-spots/
 
 點開就能看，不用安裝任何 App，手機、電腦都能用。
 

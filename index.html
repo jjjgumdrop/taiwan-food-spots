@@ -1,7 +1,89 @@
 <!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Threads 五縣市美食景點清單</title></head>
-<body style="font-family:system-ui,sans-serif;padding:2rem;line-height:1.6">
-<h1>Threads 五縣市美食景點清單</h1>
-<p>高雄、屏東、花蓮、台東、宜蘭，討論度高且評價好的美食與景點。內容整理中，完整版即將上線，每天自動更新。</p>
-</body></html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Threads 五縣市美食景點清單</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--ink:#222;--mut:#666;--acc:#c2410c;--line:#e5ddd2}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
+header{padding:20px 16px 8px;max-width:1100px;margin:auto}
+h1{font-size:24px;margin:0 0 6px}.sub{color:var(--mut);font-size:14px;line-height:1.6}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 16px;z-index:5;border-bottom:1px solid var(--line)}
+.bar-in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search]{padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}
+input[type=search]{flex:1;min-width:140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;max-width:1100px;margin:8px auto 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+main{max-width:1100px;margin:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+@media(max-width:560px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card h2{font-size:18px;margin:0}.meta{color:var(--mut);font-size:13px}
+.badge{display:inline-block;background:#fff1e6;color:var(--acc);border-radius:6px;padding:1px 7px;font-size:12px;margin-right:4px}
+.rating{font-weight:700;color:var(--acc)}
+.lbl{font-size:12px;font-weight:700;color:var(--acc);margin-top:4px}
+p{margin:0;font-size:14px;line-height:1.65}
+.hl{display:flex;flex-wrap:wrap;gap:5px}.hl span{background:#f3efe8;border-radius:6px;padding:2px 8px;font-size:12.5px}
+.btns{margin-top:auto;display:flex;gap:8px;padding-top:8px}
+.btns a{flex:1;text-align:center;text-decoration:none;padding:9px;border-radius:10px;font-size:14px;font-weight:600}
+.btn-t{background:#111;color:#fff}.btn-m{background:#e8f0fe;color:#1a56db}
+#count{max-width:1100px;margin:10px auto 0;padding:0 16px;color:var(--mut);font-size:13px}
+footer{max-width:1100px;margin:auto;padding:8px 16px 32px;color:var(--mut);font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<h1>🍜 Threads 五縣市美食景點清單</h1>
+<div class="sub">高雄、屏東、花蓮、台東、宜蘭——Threads 討論度高、評價好的美食與景點，每天早上自動更新新發現。評分為收錄當下快照，出發前請再確認營業時間與公休日。</div>
+</header>
+<div class="bar"><div class="bar-in">
+<select id="f-city"><option value="">全部縣市</option></select>
+<select id="f-type"><option value="">美食＋景點</option><option>美食</option><option>景點</option></select>
+<select id="f-sub"><option value="">全部子分類</option></select>
+<select id="f-tag"><option value="">全部情境</option></select>
+<select id="f-rate"><option value="0">不限評分</option><option value="4.2">4.2 分以上</option><option value="4.5">4.5 分以上</option></select>
+<select id="f-sort"><option value="city">依縣市</option><option value="rating">評分高到低</option><option value="new">最新收錄</option></select>
+<input type="search" id="f-q" placeholder="搜尋店名、地區、必點…">
+</div><div class="chips" id="city-chips"></div></div>
+<div id="count"></div>
+<main id="list"></main>
+<footer>資料來源：Threads 公開貼文討論＋Google／地點評分交叉查證。點「脆文」看原始討論，點「Google 地圖」導航。</footer>
+<script>
+let DATA=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rateNum=r=>parseFloat(String(r).split(/[–-]/)[0])||0;
+function fill(id,vals){const el=$(id);[...new Set(vals.filter(Boolean))].sort().forEach(v=>{const o=document.createElement("option");o.textContent=v;o.value=v;el.appendChild(o);});}
+function render(){
+ const city=$("f-city").value,type=$("f-type").value,sub=$("f-sub").value,tag=$("f-tag").value,min=+$("f-rate").value,q=$("f-q").value.trim(),sort=$("f-sort").value;
+ document.querySelectorAll("#city-chips .chip").forEach(c=>c.classList.toggle("on",c.dataset.city===city));
+ let rows=DATA.filter(d=>(!city||d.city===city)&&(!type||d.type===type)&&(!sub||d.subcategory===sub)&&(!tag||(d.tags||[]).includes(tag))&&rateNum(d.rating)>=min&&(!q||JSON.stringify(d).includes(q)));
+ if(sort==="rating")rows.sort((a,b)=>rateNum(b.rating)-rateNum(a.rating));
+ else if(sort==="new")rows.sort((a,b)=>String(b.date_added).localeCompare(String(a.date_added)));
+ else rows.sort((a,b)=>a.city.localeCompare(b.city,"zh-Hant")||a.type.localeCompare(b.type,"zh-Hant"));
+ $("count").textContent=`顯示 ${rows.length} 項，共收錄 ${DATA.length} 項`;
+ $("list").innerHTML=rows.map(d=>`<article class="card">
+  <h2>${esc(d.name)}</h2>
+  <div class="meta"><span class="badge">${esc(d.city)}</span><span class="badge">${esc(d.type)}</span>${d.subcategory?`<span class="badge">${esc(d.subcategory)}</span>`:""}<span class="rating">★ ${esc(d.rating)}</span></div>
+  <div class="meta">📍 ${esc(d.area)}</div>
+  ${d.reason?`<div class="lbl">為什麼推薦</div><p>${esc(d.reason)}</p>`:""}
+  ${d.highlights&&d.highlights.length?`<div class="lbl">${d.type==="美食"?"必點":"必看"}</div><div class="hl">${d.highlights.map(h=>`<span>${esc(h)}</span>`).join("")}</div>`:""}
+  ${d.suitable?`<p><b>適合：</b>${esc(d.suitable)}</p>`:""}
+  ${d.caution?`<p><b>注意：</b>${esc(d.caution)}</p>`:""}
+  ${d.tags&&d.tags.length?`<div class="meta">${d.tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
+  <div class="btns"><a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a><a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a></div>
+ </article>`).join("")||"<p>沒有符合條件的項目，換個篩選試試。</p>";
+}
+fetch("data.json").then(r=>r.json()).then(d=>{
+ DATA=d;
+ fill("f-city",d.map(x=>x.city));fill("f-sub",d.map(x=>x.subcategory));fill("f-tag",d.flatMap(x=>x.tags||[]));
+ const chips=$("city-chips");
+ ["",...new Set(d.map(x=>x.city))].forEach(c=>{const b=document.createElement("button");b.className="chip";b.dataset.city=c;b.textContent=c||"全部";b.onclick=()=>{$("f-city").value=c;render();};chips.appendChild(b);});
+ ["f-city","f-type","f-sub","f-tag","f-rate","f-sort"].forEach(id=>$(id).addEventListener("change",render));
+ $("f-q").addEventListener("input",render);
+ render();
+}).catch(()=>{$("count").textContent="資料載入失敗，請重新整理。";});
+</script>
+</body>
+</html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>台灣美食景點口袋清單</title>
 <meta name="description" content="收錄 Threads／IG 推薦的台灣美食與景點，每縣市美食100＋景點100，附推薦原因、地圖與預約連結，每天兩次自動更新。">
 <meta property="og:title" content="台灣美食景點口袋清單">
@@ -12,130 +13,134 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="台灣美食景點口袋清單">
 <meta name="twitter:description" content="收錄 Threads／IG 推薦的台灣美食與景點，每縣市美食100＋景點100，附推薦原因、地圖與預約連結，每天兩次自動更新。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
+/* 手繪筆記本風格：配色取自參考圖（米白紙、墨黑、鈷藍、番茄紅、芥末黃、鼠尾草綠），不用漸層 */
 :root{
-  --bg:#faf6ef;--card:#ffffff;--ink:#26221c;--mut:#7a7264;--line:#eadfce;
-  --food:#e4572e;--food-soft:#fdeee7;--spot:#0e7c7b;--spot-soft:#e4f3f2;
-  --acc:#c2410c;--shadow:0 2px 6px rgba(90,60,20,.06),0 10px 28px rgba(90,60,20,.08);
-  --bar:rgba(250,246,239,.92);
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#171512;--card:#221f1b;--ink:#f2ece2;--mut:#a89d8c;--line:#3a352d;
-    --food:#ff8a5c;--food-soft:#3a261c;--spot:#4fd1c5;--spot-soft:#173330;
-    --acc:#ffab7a;--shadow:0 2px 6px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
-    --bar:rgba(23,21,18,.92)}
+  color-scheme:only light; /* 固定亮色，不跟系統深色模式 */
+  --bg:#f8f4ea;--paper:#fffdf8;--ink:#1f1f1f;--mut:#5f5a52;--line:#1f1f1f;--faint:#e4ddcc;
+  --tape-food:#f4a493;--tape-spot:#b7cdf0;--hl:#f7d465;--sticky:#fbe9a6;--sage:#a9c3a0;
+  --blue:#2b5cd6;--red:#e9553f;--green:#6f9a68;--acc:#c2410c;
+  --hand:"LXGW WenKai TC","Kaiti TC","DFKai-SB","BiauKai",serif;
+  --r1:12px; /* 統一圓角，避免卡片形狀不一致 */
+  --r2:12px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;background-color:var(--bg);}
 a{-webkit-tap-highlight-color:transparent}
+.c-red{color:var(--red)}.c-blue{color:var(--blue)}
+.hl-mark{background:linear-gradient(transparent 58%,var(--hl) 58%,var(--hl) 92%,transparent 92%);padding:0 .1em}
 
-/* ---------- Hero ---------- */
-.hero{position:relative;overflow:hidden;color:#fff;
-  background:linear-gradient(120deg,#7c2d12 0%,#c2410c 38%,#e4572e 62%,#0e7c7b 125%)}
-.hero::before{content:"";position:absolute;inset:0;
-  background:radial-gradient(560px 260px at 88% -40px,rgba(255,214,165,.45),transparent 65%),
-             radial-gradient(420px 220px at -60px 115%,rgba(20,184,166,.35),transparent 65%)}
-.hero-in{position:relative;max-width:1120px;margin:auto;padding:38px 18px 54px}
-.kicker{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;letter-spacing:.14em;
-  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 13px;backdrop-filter:blur(4px)}
-h1{font-size:clamp(27px,5.4vw,42px);line-height:1.22;margin:16px 0 10px;font-weight:800;letter-spacing:.01em;text-shadow:0 2px 14px rgba(60,20,0,.35)}
-.sub{max-width:640px;font-size:15px;line-height:1.75;color:rgba(255,244,230,.94);margin:0}
-.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);border-radius:16px;
-  padding:10px 18px 9px;backdrop-filter:blur(5px);min-width:104px}
-.stat b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:rgba(255,240,224,.88);letter-spacing:.06em}
-.share-btn{margin-top:18px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
-  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);color:#fff;
-  border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:700;font-family:inherit;
-  backdrop-filter:blur(4px);transition:background .15s,transform .13s}
-.share-btn:hover{background:rgba(255,255,255,.28)}
-.share-btn:active{transform:scale(.97)}
-.wave{display:block;width:100%;height:34px;margin-bottom:-1px}
-.wave path{fill:var(--bg)}
+/* ---------- 頁首（筆記本封面） ---------- */
+.hero{color:var(--ink)}
+.hero-in{position:relative;max-width:1120px;margin:auto;padding:26px 18px 10px}
+.kicker{display:inline-block;font-family:var(--hand);font-size:14px;padding:4px 14px;background:var(--sticky);
+  }
+h1{font-family:var(--hand);font-size:clamp(28px,6vw,44px);line-height:1.25;margin:14px 0 6px;font-weight:700}
+h1 .hl-mark{background:linear-gradient(transparent 60%,var(--hl) 60%,var(--hl) 90%,transparent 90%)}
+.sub{max-width:640px;font-size:14.5px;line-height:1.75;color:var(--mut);margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stat{background:var(--paper);border:2px solid var(--line);border-radius:var(--r1);padding:6px 14px;min-width:86px;
+  box-shadow:3px 3px 0 var(--line)}
 
-/* ---------- Filter bar ---------- */
-.bar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(90,60,20,.05)}
+.stat b{display:block;font-family:var(--hand);font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--mut)}
+.share-btn{margin-top:14px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;background:var(--paper);
+  border:2px solid var(--line);color:var(--ink);border-radius:var(--r2);padding:6px 16px;font-size:14px;font-family:var(--hand);
+  box-shadow:3px 3px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.share-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.wave{display:none}
+@media(max-width:560px){.sub{display:none}.stats{gap:8px}.stat{min-width:0;padding:4px 10px}.stat b{font-size:18px}}
+
+/* ---------- 篩選列 ---------- */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(6px);
+  border-bottom:2px dashed var(--faint)}
 .bar-in{max-width:1120px;margin:auto;padding:12px 16px 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select,input[type=search]{appearance:none;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;
-  background:var(--card);color:var(--ink);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
-select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23988' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+select,input[type=search]{appearance:none;padding:8px 14px;border:2px solid var(--line);border-radius:var(--r1);
+  background:var(--paper);color:var(--ink);font-size:14px;font-family:inherit;outline:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23666' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
-select:focus,input[type=search]:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
-input[type=search]{flex:1;min-width:150px}
-.chips{display:flex;flex-wrap:wrap;gap:7px;max-width:1120px;margin:auto;padding:9px 16px 13px}
-.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
-  padding:6px 15px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
-.chip small{font-weight:500;opacity:.65;margin-left:4px;font-variant-numeric:tabular-nums}
-.chip:hover{border-color:var(--acc);transform:translateY(-1px)}
-.chip.on{background:var(--ink);color:var(--bg);border-color:transparent;}
-.chip.on small{opacity:.85}
+select:focus,input[type=search]:focus{box-shadow:3px 3px 0 var(--hl)}
+input[type=search]{flex:1;min-width:0}
+@media(max-width:420px){.bar-in{flex-wrap:nowrap}.near-btn{padding:6px 10px;font-size:14px}}
+.near-btn,.chip{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--r2);
+  padding:6px 14px;font-family:var(--hand);font-size:15px;cursor:pointer;white-space:nowrap;
+  box-shadow:2px 2px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.near-btn:active,.chip:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--line)}
+.near-btn.on{background:var(--sticky)}
+.chip small{opacity:.6;margin-left:4px;font-family:-apple-system,sans-serif;font-size:12px}
+.chip.on{background:var(--ink);color:var(--paper)}
+#type-chips .chip.on[data-type="美食"]{background:var(--red);border-color:var(--ink)}
+#type-chips .chip.on[data-type="景點"]{background:var(--blue);border-color:var(--ink)}
+.chip-row{display:flex;gap:8px;max-width:1120px;margin:auto;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.chip-row::-webkit-scrollbar{display:none}
+.chip-row .sep{flex:none;width:0;border-left:2px dashed var(--faint);margin:2px 4px}
+.more-filters{max-width:1120px;margin:auto;padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.more-filters[hidden],.center-bar[hidden]{display:none}
+.more-filters label{font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.center-bar{max-width:1120px;margin:10px auto 0;padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.center-bar a{color:var(--blue);font-weight:600}
+.center-bar button{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:var(--r1);padding:2px 12px;font:inherit;cursor:pointer}
 
-/* ---------- Cards（簡潔版：單一主色、無漸層、次要內容收合） ---------- */
+/* ---------- 卡片（手繪框＋紙膠帶＋螢光筆店名） ---------- */
 #count{max-width:1120px;margin:14px auto 0;padding:0 18px;color:var(--mut);font-size:13.5px}
 #count b{color:var(--ink);font-variant-numeric:tabular-nums}
-main{max-width:1120px;margin:auto;padding:12px 16px 8px;display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
-@media(max-width:560px){main{grid-template-columns:1fr;padding:10px 12px 4px}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:16px 16px 12px;display:flex;flex-direction:column;gap:6px}
+main{max-width:1120px;margin:auto;padding:18px 16px 8px;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px 18px;align-items:start}
+@media(max-width:560px){main{grid-template-columns:1fr;padding:16px 14px 4px}}
+.card{position:relative;background:var(--paper);border:2px solid var(--line);border-radius:var(--r1);
+  padding:20px 18px 12px;display:flex;flex-direction:column;gap:6px;box-shadow:3px 3px 0 var(--line)}
+
+.card::before{content:"";position:absolute;top:-11px;left:22px;width:78px;height:20px;background:var(--tape-food);border-radius:3px}
+.card.spot::before{background:var(--tape-spot)}
 .card-top{display:flex;align-items:baseline;gap:10px}
-.card h2{font-size:17px;line-height:1.4;margin:0;flex:1;font-weight:700}
-.rating{flex:none;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
-.rating i{font-style:normal;color:#d97706;margin-right:2px}
+.card h2{font-family:var(--hand);font-size:20px;line-height:1.35;margin:0;flex:1;font-weight:700}
+.card h2 span{background:linear-gradient(transparent 62%,var(--hl) 62%,var(--hl) 92%,transparent 92%)}
+.rating{flex:none;font-family:var(--hand);font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.rating i{font-style:normal;color:#e0a100;margin-right:2px}
 .sub-line{color:var(--mut);font-size:13px;line-height:1.6}
-.dist{color:var(--ink);font-weight:600}
+.dist{color:var(--red);font-weight:700}
 .note{font-size:14.5px;line-height:1.65;margin-top:4px}
 p{margin:0;font-size:14px;line-height:1.7}
-.kv b{font-weight:600;color:var(--mut);margin-right:.7em}
+.kv b{font-family:var(--hand);font-weight:700;color:var(--ink);margin-right:.6em;padding:0 6px;border:1.5px solid var(--line);border-radius:var(--r2);font-size:13px}
 .card-foot{display:flex;align-items:flex-start;gap:10px;margin-top:4px}
 details.more{flex:1;font-size:14px}
-details.more summary{cursor:pointer;color:var(--mut);font-size:13.5px;list-style:none;padding:2px 0}
+details.more summary{cursor:pointer;color:var(--mut);font-family:var(--hand);font-size:14.5px;list-style:none;padding:2px 0}
 details.more summary::-webkit-details-marker{display:none}
 details.more summary::after{content:" ▾"}
 details.more[open] summary::after{content:" ▴"}
 details.more p{margin-top:6px}
 .like-btn{flex:none;display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mut);
   padding:2px 0;font-size:14px;font-family:inherit;cursor:pointer;white-space:nowrap}
-.like-btn .heart{font-size:16px;line-height:1}
-.like-btn:hover,.like-btn.liked{color:#e11d48}
+.like-btn .heart{font-size:17px;line-height:1}
+.like-btn:hover,.like-btn.liked{color:var(--red)}
 .like-btn .cnt{min-width:1ch}
-.links{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
-.links a,.links button{font:inherit;font-size:14px;font-weight:600;color:var(--acc);text-decoration:none;
+.links{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:2px dashed var(--faint);padding-top:10px;margin-top:6px}
+.links a,.links button{font-family:var(--hand);font-size:15.5px;font-weight:700;color:var(--blue);text-decoration:none;
   background:none;border:0;padding:0;cursor:pointer}
-.links a:hover,.links button:hover{text-decoration:underline}
-
-/* ---------- 篩選（平常只露出搜尋、我附近、篩選；其他收在「篩選」裡） ---------- */
-.near-btn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;
-  font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
-.near-btn.on{border-color:var(--acc);color:var(--acc)}
-.chip-row{display:flex;gap:7px;max-width:1120px;margin:auto;padding:8px 16px 12px;overflow-x:auto;scrollbar-width:none;white-space:nowrap}
-.chip-row::-webkit-scrollbar{display:none}
-.chip-row .sep{flex:none;width:1px;background:var(--line);margin:2px 4px}
-.more-filters{max-width:1120px;margin:auto;padding:0 16px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.more-filters[hidden],.center-bar[hidden]{display:none}
-.more-filters label{font-size:14px;display:inline-flex;gap:6px;align-items:center;color:var(--ink)}
-.center-bar{max-width:1120px;margin:8px auto 0;padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
-.center-bar a{color:var(--acc);font-weight:600}
-.center-bar button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:999px;padding:3px 12px;font:inherit;cursor:pointer}
+.links a:hover,.links button:hover{text-decoration:underline wavy}
 
 /* ---------- States ---------- */
-.state{grid-column:1/-1;text-align:center;padding:64px 20px;color:var(--mut)}
+.state{grid-column:1/-1;text-align:center;padding:56px 20px;color:var(--mut)}
 .state .big{font-size:44px;margin-bottom:12px}
 .state p{font-size:15px}
+.state a{color:var(--blue)}
 .spinner{width:42px;height:42px;margin:0 auto 16px;border-radius:50%;
-  border:4px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+  border:3px dashed var(--line);animation:spin 1.6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font-size:13px;line-height:1.8;text-align:center}
+footer a{color:var(--blue)}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="hero-in">
     <span class="kicker">✦ THREADS／IG 口碑精選 · 每天自動更新</span>
-    <h1>台灣美食景點口袋清單</h1>
+    <h1>台灣<span class="hl-mark"><span class="c-red">美食</span><span class="c-blue">景點</span></span>口袋清單</h1>
     <p class="sub">收錄 Threads／IG 推薦，持續擴充更多縣市，未來加入旅遊規劃。目前收錄高雄、屏東、花蓮、台東、宜蘭，每縣市美食 100 項＋景點 100 項，附推薦原因、必點必看、預約方式與地圖連結。</p>
     <div class="stats" id="stats">
       <div class="stat"><b>–</b><span>總收錄</span></div>
@@ -309,8 +314,8 @@ async function render(){
  $("list").innerHTML=rows.length?rows.map(d=>{const k=kmTo(d),liked=likedSet.has(likeKey(d));
   const more=[d.reason?`<p>${esc(d.reason)}</p>`:"",d.suitable?`<p class="kv"><b>適合</b>${esc(d.suitable)}</p>`:"",
    d.booking_note?`<p class="kv"><b>預約</b>${esc(d.booking_note)}</p>`:""].join("");
-  return `<article class="card">
-  <div class="card-top"><h2>${esc(d.name)}</h2><span class="rating"><i>★</i>${esc(d.rating)}</span></div>
+  return `<article class="card ${d.type==="景點"?"spot":"food"}">
+  <div class="card-top"><h2><span>${esc(d.name)}</span></h2><span class="rating"><i>★</i>${esc(d.rating)}</span></div>
   <div class="sub-line">${esc(d.subcategory||d.type)} · ${esc(d.city)} ${esc(d.area)}${k!==null?` · <span class="dist">約 ${fmtKm(k)}</span>${d.geo_level==="coarse"?"（鄉鎮概略位置）":""}`:""}</div>
   ${d.note?`<div class="note">${esc(d.note)}</div>`:""}
   ${d.highlights&&d.highlights.length?`<p class="kv"><b>${d.type==="美食"?"必點":"必看"}</b>${d.highlights.map(esc).join("、")}</p>`:""}

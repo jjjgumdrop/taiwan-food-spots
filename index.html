@@ -119,7 +119,18 @@ p b{font-weight:700}
 .btn-m{background:linear-gradient(120deg,#1a56db,#0e7c7b);color:#fff}
 .btn-ig{background:linear-gradient(120deg,#f9ce34,#ee2a7b 55%,#6228d7);color:#fff}
 .btn-book{background:linear-gradient(120deg,#b45309,#92400e);color:#fff}
+.area{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .btns{flex-wrap:wrap}.btns a{min-width:calc(50% - 5px)}
+.like-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--mut);border-radius:999px;padding:4px 12px;font-size:14px;
+  font-family:inherit;cursor:pointer;transition:transform .13s,border-color .13s,color .13s;white-space:nowrap}
+.like-btn .heart{font-size:16px;line-height:1}
+.like-btn:hover{border-color:#e11d48;color:#e11d48}
+.like-btn:active{transform:scale(.93)}
+.like-btn.liked{border-color:#e11d48;color:#e11d48;background:rgba(225,29,72,.08)}
+.like-btn.liked .heart{color:#e11d48}
+.like-btn .cnt{font-weight:700;min-width:1ch;text-align:center}
+@media (prefers-color-scheme:dark){.like-btn.liked{background:rgba(225,29,72,.16)}}
 
 /* ---------- States ---------- */
 .state{grid-column:1/-1;text-align:center;padding:64px 20px;color:var(--mut)}
@@ -155,7 +166,7 @@ footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font
     <select id="f-sub" aria-label="子分類"><option value="">全部子分類</option></select>
     <select id="f-tag" aria-label="情境標籤"><option value="">全部情境</option></select>
     <select id="f-rate" aria-label="最低評分"><option value="0">不限評分</option><option value="4.2">4.2 分以上</option><option value="4.5">4.5 分以上</option></select>
-    <select id="f-sort" aria-label="排序"><option value="city">依縣市</option><option value="rating">評分高到低</option><option value="new">最新收錄</option></select>
+    <select id="f-sort" aria-label="排序"><option value="city">依縣市</option><option value="rating">評分高到低</option><option value="new">最新收錄</option><option value="likes">愛心最多</option></select>
     <select id="f-ig" aria-label="IG 推薦"><option value="">不限 IG</option><option value="1">只看有 IG 推薦</option></select>
     <input type="search" id="f-q" placeholder="🔍 搜尋店名、地區、必點…">
   </div>
@@ -190,19 +201,55 @@ let DATA=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rateNum=r=>parseFloat(String(r).split(/[–-]/)[0])||0;
+// ---- 愛心計數（Abacus 免費計數 API）----
+const LIKE_NS="funpocket-taiwan-food-spots";
+const likeKey=d=>{const str=d.city+"|"+d.name;let h1=0x811c9dc5,h2=5381;
+ for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1^=c;h1=Math.imul(h1,0x01000193);h2=((h2<<5)+h2+c)|0;}
+ return "like-"+(h1>>>0).toString(36)+"-"+(h2>>>0).toString(36);};
+const likeCache={};let likedSet=new Set();
+try{likedSet=new Set(JSON.parse(localStorage.getItem("liked-keys")||"[]"));}catch(e){}
+async function fetchLike(key){
+ if(key in likeCache)return likeCache[key];
+ try{const r=await fetch(`https://abacus.jasoncameron.dev/get/${LIKE_NS}/${key}`);
+   const j=await r.json();likeCache[key]=j.value||0;}
+ catch(e){likeCache[key]=0;}
+ return likeCache[key];}
+const likeObserver=new IntersectionObserver(es=>{es.forEach(en=>{
+ if(!en.isIntersecting)return;likeObserver.unobserve(en.target);
+ const btn=en.target,key=btn.dataset.key;
+ fetchLike(key).then(v=>{const c=btn.querySelector(".cnt");if(c)c.textContent=v;});
+});},{rootMargin:"300px"});
+async function onLike(btn){
+ const key=btn.dataset.key,cnt=btn.querySelector(".cnt"),heart=btn.querySelector(".heart");
+ if(likedSet.has(key)){btn.title="你已經按過愛心了";heart.textContent="♥";
+   cnt.textContent=likeCache[key]??cnt.textContent;return;}
+ likedSet.add(key);
+ try{localStorage.setItem("liked-keys",JSON.stringify([...likedSet]));}catch(e){}
+ btn.classList.add("liked");heart.textContent="♥";
+ const cur=parseInt(cnt.textContent)||0;cnt.textContent=cur+1;likeCache[key]=cur+1;
+ try{const r=await fetch(`https://abacus.jasoncameron.dev/hit/${LIKE_NS}/${key}`);
+   const j=await r.json();if(typeof j.value==="number"){likeCache[key]=j.value;cnt.textContent=j.value;}}
+ catch(e){/* 離線/API失敗保留樂觀數字 */}
+}
 function fill(id,vals){const el=$(id);[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant")).forEach(v=>{const o=document.createElement("option");o.textContent=v;o.value=v;el.appendChild(o);});}
-function render(){
+async function render(){
  const city=$("f-city").value,type=$("f-type").value,sub=$("f-sub").value,tag=$("f-tag").value,min=+$("f-rate").value,q=$("f-q").value.trim(),sort=$("f-sort").value,igOnly=$("f-ig").value;
  document.querySelectorAll("#city-chips .chip").forEach(c=>c.classList.toggle("on",c.dataset.city===city));
  let rows=DATA.filter(d=>(!city||d.city===city)&&(!type||d.type===type)&&(!sub||d.subcategory===sub)&&(!tag||(d.tags||[]).includes(tag))&&rateNum(d.rating)>=min&&(!igOnly||d.ig_url)&&(!q||JSON.stringify(d).includes(q)));
  if(sort==="rating")rows.sort((a,b)=>rateNum(b.rating)-rateNum(a.rating));
  else if(sort==="new")rows.sort((a,b)=>String(b.date_added).localeCompare(String(a.date_added)));
+ else if(sort==="likes"){
+   $("count").innerHTML=`愛心數載入中…（共 ${rows.length} 項）`;
+   const keys=rows.map(likeKey);
+   for(let i=0;i<keys.length;i+=40)await Promise.all(keys.slice(i,i+40).map(fetchLike));
+   rows.sort((a,b)=>(likeCache[likeKey(b)]||0)-(likeCache[likeKey(a)]||0));
+ }
  else rows.sort((a,b)=>a.city.localeCompare(b.city,"zh-Hant")||a.type.localeCompare(b.type,"zh-Hant"));
  $("count").innerHTML=`顯示 <b>${rows.length}</b> 項，共收錄 <b>${DATA.length}</b> 項`;
  $("list").innerHTML=rows.length?rows.map(d=>`<article class="card${d.type==="景點"?" spot":""}">
   <div class="card-top"><h2>${esc(d.name)}</h2><span class="rating">★ ${esc(d.rating)}</span></div>
   <div class="meta"><span class="badge">${esc(d.city)}</span><span class="badge">${d.type==="美食"?"🍜 美食":"📷 景點"}</span>${d.subcategory?`<span class="badge plain">${esc(d.subcategory)}</span>`:""}</div>
-  <div class="area">📍 ${esc(d.area)}</div>
+  <div class="area">📍 ${esc(d.area)}<button class="like-btn${likedSet.has(likeKey(d))?" liked":""}" data-key="${likeKey(d)}" type="button" aria-label="按愛心" title="${likedSet.has(likeKey(d))?"你已經按過愛心了":"喜歡就按個愛心"}"><span class="heart">${likedSet.has(likeKey(d))?"♥":"♡"}</span><span class="cnt">${likeCache[likeKey(d)]??"–"}</span></button></div>
   ${d.note?`<div class="note">${esc(d.note)}</div>`:""}
   ${d.reason?`<div class="lbl">為什麼推薦</div><p>${esc(d.reason)}</p>`:""}
   ${d.highlights&&d.highlights.length?`<div class="lbl">${d.type==="美食"?"必點":"必看"}</div><div class="hl">${d.highlights.map(h=>`<span>${esc(h)}</span>`).join("")}</div>`:""}
@@ -213,6 +260,10 @@ function render(){
   <div class="btns">${d.threads_url?`<a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a>`:""}${d.ig_url?`<a class="btn-ig" href="${esc(d.ig_url)}" target="_blank" rel="noopener">IG 推薦</a>`:""}<a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a>${d.booking_url?`<a class="btn-book" href="${esc(d.booking_url)}" target="_blank" rel="noopener">線上預約</a>`:""}</div>
  </article>`).join("")
  :`<div class="state"><div class="big">🗺️</div><p>沒有符合條件的項目，換個篩選或關鍵字試試。</p></div>`;
+ document.querySelectorAll(".like-btn").forEach(b=>{
+   b.addEventListener("click",()=>onLike(b));
+   if(!(b.dataset.key in likeCache))likeObserver.observe(b);
+ });
 }
 fetch(`data.json?v=${todayStr}`,{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
  DATA=d;

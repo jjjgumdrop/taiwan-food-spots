@@ -53,4 +53,6 @@
 
 每日自動同步：排程抓到新發現後，把新項目 JSON 餵給 `python3 add_item.py` 追加進 `data.json`（city+name 去重），再推送 `index.html`、`data.json`、`README.md` 到 main，Pages 自動重新部署。
 
-資料欄位：city、type（美食/景點）、name、rating、note、area、reason（為什麼推薦）、highlights（必點/必看）、suitable、caution、subcategory、tags、threads_url、ig_url、booking_url、booking_note、maps_url、date_added。
+資料欄位：city、type（美食/景點）、name、rating、note、area、reason（為什麼推薦）、highlights（必點/必看）、suitable、caution、subcategory、tags、threads_url、ig_url、booking_url、booking_note、maps_url、date_added、lat、lng、geo_level。
+
+座標（lat／lng／geo_level）：`node tools/geocode.js` 會替還沒有 `geo_level` 的項目，用地址向 OpenStreetMap Nominatim 查經緯度並寫回 `data.json`（每秒最多 1 次）。`geo_level`：door＝準到門牌、street＝準到路名、name＝用店名查到、coarse＝只到鄉鎮／村、miss＝查不到、manual＝人工填。查不準的可手動把 lat、lng 改成正確值並把 geo_level 改成 manual，重跑不會覆蓋。網頁「📍 我附近」「🍜 附近美食」依這些座標算距離。位置資料 © OpenStreetMap 貢獻者，依 ODbL 授權（https://www.openstreetmap.org/copyright）。

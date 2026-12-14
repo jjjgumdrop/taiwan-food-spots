@@ -4,57 +4,156 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Threads 五縣市美食景點清單</title>
+<meta name="description" content="高雄、屏東、花蓮、台東、宜蘭——Threads 討論度高、評價好的美食與景點，每縣市美食50＋景點50，每天自動更新。">
 <style>
-:root{--bg:#faf7f2;--card:#fff;--ink:#222;--mut:#666;--acc:#c2410c;--line:#e5ddd2}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
-header{padding:20px 16px 8px;max-width:1100px;margin:auto}
-h1{font-size:24px;margin:0 0 6px}.sub{color:var(--mut);font-size:14px;line-height:1.6}
-.bar{position:sticky;top:0;background:var(--bg);padding:10px 16px;z-index:5;border-bottom:1px solid var(--line)}
-.bar-in{max-width:1100px;margin:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-select,input[type=search]{padding:8px 10px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:14px}
-input[type=search]{flex:1;min-width:140px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;max-width:1100px;margin:8px auto 0}
-.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
-.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-main{max-width:1100px;margin:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-@media(max-width:560px){main{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.card h2{font-size:18px;margin:0}.meta{color:var(--mut);font-size:13px}
-.badge{display:inline-block;background:#fff1e6;color:var(--acc);border-radius:6px;padding:1px 7px;font-size:12px;margin-right:4px}
-.rating{font-weight:700;color:var(--acc)}
-.lbl{font-size:12px;font-weight:700;color:var(--acc);margin-top:4px}
-p{margin:0;font-size:14px;line-height:1.65}
-.hl{display:flex;flex-wrap:wrap;gap:5px}.hl span{background:#f3efe8;border-radius:6px;padding:2px 8px;font-size:12.5px}
-.btns{margin-top:auto;display:flex;gap:8px;padding-top:8px}
-.btns a{flex:1;text-align:center;text-decoration:none;padding:9px;border-radius:10px;font-size:14px;font-weight:600}
-.btn-t{background:#111;color:#fff}.btn-m{background:#e8f0fe;color:#1a56db}
-#count{max-width:1100px;margin:10px auto 0;padding:0 16px;color:var(--mut);font-size:13px}
-footer{max-width:1100px;margin:auto;padding:8px 16px 32px;color:var(--mut);font-size:13px;line-height:1.7}
+:root{
+  --bg:#faf6ef;--card:#ffffff;--ink:#26221c;--mut:#7a7264;--line:#eadfce;
+  --food:#e4572e;--food-soft:#fdeee7;--spot:#0e7c7b;--spot-soft:#e4f3f2;
+  --acc:#c2410c;--shadow:0 2px 6px rgba(90,60,20,.06),0 10px 28px rgba(90,60,20,.08);
+  --bar:rgba(250,246,239,.92);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#171512;--card:#221f1b;--ink:#f2ece2;--mut:#a89d8c;--line:#3a352d;
+    --food:#ff8a5c;--food-soft:#3a261c;--spot:#4fd1c5;--spot-soft:#173330;
+    --acc:#ffab7a;--shadow:0 2px 6px rgba(0,0,0,.35),0 10px 28px rgba(0,0,0,.4);
+    --bar:rgba(23,21,18,.92)}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{-webkit-tap-highlight-color:transparent}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;color:#fff;
+  background:linear-gradient(120deg,#7c2d12 0%,#c2410c 38%,#e4572e 62%,#0e7c7b 125%)}
+.hero::before{content:"";position:absolute;inset:0;
+  background:radial-gradient(560px 260px at 88% -40px,rgba(255,214,165,.45),transparent 65%),
+             radial-gradient(420px 220px at -60px 115%,rgba(20,184,166,.35),transparent 65%)}
+.hero-in{position:relative;max-width:1120px;margin:auto;padding:38px 18px 54px}
+.kicker{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;letter-spacing:.14em;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 13px;backdrop-filter:blur(4px)}
+h1{font-size:clamp(27px,5.4vw,42px);line-height:1.22;margin:16px 0 10px;font-weight:800;letter-spacing:.01em;text-shadow:0 2px 14px rgba(60,20,0,.35)}
+.sub{max-width:640px;font-size:15px;line-height:1.75;color:rgba(255,244,230,.94);margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.32);border-radius:16px;
+  padding:10px 18px 9px;backdrop-filter:blur(5px);min-width:104px}
+.stat b{display:block;font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:rgba(255,240,224,.88);letter-spacing:.06em}
+.wave{display:block;width:100%;height:34px;margin-bottom:-1px}
+.wave path{fill:var(--bg)}
+
+/* ---------- Filter bar ---------- */
+.bar{position:sticky;top:0;z-index:20;background:var(--bar);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);box-shadow:0 6px 18px rgba(90,60,20,.05)}
+.bar-in{max-width:1120px;margin:auto;padding:12px 16px 4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select,input[type=search]{appearance:none;padding:9px 14px;border:1.5px solid var(--line);border-radius:999px;
+  background:var(--card);color:var(--ink);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23988' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 13px center;padding-right:32px}
+select:focus,input[type=search]:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+input[type=search]{flex:1;min-width:150px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;max-width:1120px;margin:auto;padding:9px 16px 13px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:6px 15px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.chip small{font-weight:500;opacity:.65;margin-left:4px;font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--acc);transform:translateY(-1px)}
+.chip.on{background:linear-gradient(120deg,#c2410c,#e4572e);color:#fff;border-color:transparent;
+  box-shadow:0 5px 14px rgba(194,65,12,.35)}
+.chip.on small{opacity:.85}
+
+/* ---------- Cards ---------- */
+#count{max-width:1120px;margin:16px auto 0;padding:0 18px;color:var(--mut);font-size:13.5px}
+#count b{color:var(--acc);font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:auto;padding:14px 16px 8px;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+@media(max-width:560px){main{grid-template-columns:1fr;padding:12px 12px 4px}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:18px 18px 16px;display:flex;flex-direction:column;gap:9px;box-shadow:var(--shadow);
+  overflow:hidden;transition:transform .18s,box-shadow .18s}
+.card::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:var(--food)}
+.card.spot::before{background:var(--spot)}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 6px 14px rgba(90,60,20,.09),0 18px 38px rgba(90,60,20,.13)}}
+.card-top{display:flex;align-items:flex-start;gap:10px}
+.card h2{font-size:18.5px;line-height:1.35;margin:0;flex:1;font-weight:750}
+.rating{flex:none;display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:14px;
+  color:#fff;background:linear-gradient(120deg,#f59e0b,#e4572e);border-radius:999px;padding:4px 11px;
+  box-shadow:0 4px 10px rgba(228,87,46,.35);font-variant-numeric:tabular-nums}
+.meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.badge{display:inline-block;border-radius:999px;padding:2.5px 10px;font-size:12px;font-weight:650;
+  background:var(--food-soft);color:var(--food)}
+.card.spot .badge{background:var(--spot-soft);color:var(--spot)}
+.badge.plain{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.area{color:var(--mut);font-size:13px;display:flex;gap:5px;align-items:center}
+.note{font-size:14px;font-weight:600;line-height:1.6}
+.lbl{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:var(--food);margin-top:5px;
+  display:flex;align-items:center;gap:8px}
+.card.spot .lbl{color:var(--spot)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--line)}
+p{margin:0;font-size:14px;line-height:1.72}
+p b{font-weight:700}
+.hl{display:flex;flex-wrap:wrap;gap:6px}
+.hl span{background:var(--food-soft);color:var(--ink);border-radius:8px;padding:3.5px 10px;font-size:12.5px;font-weight:550}
+.card.spot .hl span{background:var(--spot-soft)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:12px;color:var(--mut);border:1px dashed var(--line);border-radius:999px;padding:2px 9px}
+.btns{margin-top:auto;display:flex;gap:9px;padding-top:10px}
+.btns a{flex:1;text-align:center;text-decoration:none;padding:10.5px;border-radius:13px;
+  font-size:14px;font-weight:700;transition:transform .13s,filter .13s}
+.btns a:active{transform:scale(.97)}
+@media(hover:hover){.btns a:hover{filter:brightness(1.12)}}
+.btn-t{background:#141210;color:#fff}
+@media (prefers-color-scheme:dark){.btn-t{background:#f2ece2;color:#1c1915}}
+.btn-m{background:linear-gradient(120deg,#1a56db,#0e7c7b);color:#fff}
+
+/* ---------- States ---------- */
+.state{grid-column:1/-1;text-align:center;padding:64px 20px;color:var(--mut)}
+.state .big{font-size:44px;margin-bottom:12px}
+.state p{font-size:15px}
+.spinner{width:42px;height:42px;margin:0 auto 16px;border-radius:50%;
+  border:4px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+footer{max-width:1120px;margin:auto;padding:20px 18px 40px;color:var(--mut);font-size:13px;line-height:1.8;text-align:center}
 </style>
 </head>
 <body>
-<header>
-<h1>🍜 Threads 五縣市美食景點清單</h1>
-<div class="sub">高雄、屏東、花蓮、台東、宜蘭——Threads 討論度高、評價好的美食與景點，每天早上自動更新新發現。評分為收錄當下快照，出發前請再確認營業時間與公休日。</div>
+<header class="hero">
+  <div class="hero-in">
+    <span class="kicker">✦ THREADS 口碑精選 · 每天自動更新</span>
+    <h1>五縣市美食景點清單</h1>
+    <p class="sub">高雄、屏東、花蓮、台東、宜蘭——從 Threads 討論度與實際評價交叉查證，每縣市美食 50 項＋景點 50 項，附推薦原因、必點必看與地圖連結。</p>
+    <div class="stats" id="stats">
+      <div class="stat"><b>–</b><span>總收錄</span></div>
+      <div class="stat"><b>–</b><span>美食</span></div>
+      <div class="stat"><b>–</b><span>景點</span></div>
+      <div class="stat"><b>5</b><span>縣市</span></div>
+    </div>
+  </div>
+  <svg class="wave" viewBox="0 0 1440 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0,20 C240,34 480,2 720,12 C960,22 1200,30 1440,10 L1440,34 L0,34 Z"/></svg>
 </header>
-<div class="bar"><div class="bar-in">
-<select id="f-city"><option value="">全部縣市</option></select>
-<select id="f-type"><option value="">美食＋景點</option><option>美食</option><option>景點</option></select>
-<select id="f-sub"><option value="">全部子分類</option></select>
-<select id="f-tag"><option value="">全部情境</option></select>
-<select id="f-rate"><option value="0">不限評分</option><option value="4.2">4.2 分以上</option><option value="4.5">4.5 分以上</option></select>
-<select id="f-sort"><option value="city">依縣市</option><option value="rating">評分高到低</option><option value="new">最新收錄</option></select>
-<input type="search" id="f-q" placeholder="搜尋店名、地區、必點…">
-</div><div class="chips" id="city-chips"></div></div>
+
+<div class="bar">
+  <div class="bar-in">
+    <select id="f-city" aria-label="縣市"><option value="">全部縣市</option></select>
+    <select id="f-type" aria-label="類型"><option value="">美食＋景點</option><option>美食</option><option>景點</option></select>
+    <select id="f-sub" aria-label="子分類"><option value="">全部子分類</option></select>
+    <select id="f-tag" aria-label="情境標籤"><option value="">全部情境</option></select>
+    <select id="f-rate" aria-label="最低評分"><option value="0">不限評分</option><option value="4.2">4.2 分以上</option><option value="4.5">4.5 分以上</option></select>
+    <select id="f-sort" aria-label="排序"><option value="city">依縣市</option><option value="rating">評分高到低</option><option value="new">最新收錄</option></select>
+    <input type="search" id="f-q" placeholder="🔍 搜尋店名、地區、必點…">
+  </div>
+  <div class="chips" id="city-chips"></div>
+</div>
+
 <div id="count"></div>
-<main id="list"></main>
-<footer>資料來源：Threads 公開貼文討論＋Google／地點評分交叉查證。點「脆文」看原始討論，點「Google 地圖」導航。</footer>
+<main id="list"><div class="state"><div class="spinner"></div><p>清單載入中…</p></div></main>
+<footer>資料來源：Threads 公開貼文討論＋Google／地點評分交叉查證，評分為收錄當下快照，出發前請再確認營業時間與公休日。<br>點「脆文」看原始討論，點「Google 地圖」直接導航。</footer>
+
 <script>
 let DATA=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rateNum=r=>parseFloat(String(r).split(/[–-]/)[0])||0;
-function fill(id,vals){const el=$(id);[...new Set(vals.filter(Boolean))].sort().forEach(v=>{const o=document.createElement("option");o.textContent=v;o.value=v;el.appendChild(o);});}
+function fill(id,vals){const el=$(id);[...new Set(vals.filter(Boolean))].sort((a,b)=>a.localeCompare(b,"zh-Hant")).forEach(v=>{const o=document.createElement("option");o.textContent=v;o.value=v;el.appendChild(o);});}
 function render(){
  const city=$("f-city").value,type=$("f-type").value,sub=$("f-sub").value,tag=$("f-tag").value,min=+$("f-rate").value,q=$("f-q").value.trim(),sort=$("f-sort").value;
  document.querySelectorAll("#city-chips .chip").forEach(c=>c.classList.toggle("on",c.dataset.city===city));
@@ -62,28 +161,41 @@ function render(){
  if(sort==="rating")rows.sort((a,b)=>rateNum(b.rating)-rateNum(a.rating));
  else if(sort==="new")rows.sort((a,b)=>String(b.date_added).localeCompare(String(a.date_added)));
  else rows.sort((a,b)=>a.city.localeCompare(b.city,"zh-Hant")||a.type.localeCompare(b.type,"zh-Hant"));
- $("count").textContent=`顯示 ${rows.length} 項，共收錄 ${DATA.length} 項`;
- $("list").innerHTML=rows.map(d=>`<article class="card">
-  <h2>${esc(d.name)}</h2>
-  <div class="meta"><span class="badge">${esc(d.city)}</span><span class="badge">${esc(d.type)}</span>${d.subcategory?`<span class="badge">${esc(d.subcategory)}</span>`:""}<span class="rating">★ ${esc(d.rating)}</span></div>
-  <div class="meta">📍 ${esc(d.area)}</div>
+ $("count").innerHTML=`顯示 <b>${rows.length}</b> 項，共收錄 <b>${DATA.length}</b> 項`;
+ $("list").innerHTML=rows.length?rows.map(d=>`<article class="card${d.type==="景點"?" spot":""}">
+  <div class="card-top"><h2>${esc(d.name)}</h2><span class="rating">★ ${esc(d.rating)}</span></div>
+  <div class="meta"><span class="badge">${esc(d.city)}</span><span class="badge">${d.type==="美食"?"🍜 美食":"📷 景點"}</span>${d.subcategory?`<span class="badge plain">${esc(d.subcategory)}</span>`:""}</div>
+  <div class="area">📍 ${esc(d.area)}</div>
+  ${d.note?`<div class="note">${esc(d.note)}</div>`:""}
   ${d.reason?`<div class="lbl">為什麼推薦</div><p>${esc(d.reason)}</p>`:""}
   ${d.highlights&&d.highlights.length?`<div class="lbl">${d.type==="美食"?"必點":"必看"}</div><div class="hl">${d.highlights.map(h=>`<span>${esc(h)}</span>`).join("")}</div>`:""}
   ${d.suitable?`<p><b>適合：</b>${esc(d.suitable)}</p>`:""}
   ${d.caution?`<p><b>注意：</b>${esc(d.caution)}</p>`:""}
-  ${d.tags&&d.tags.length?`<div class="meta">${d.tags.map(t=>"#"+esc(t)).join(" ")}</div>`:""}
+  ${d.tags&&d.tags.length?`<div class="tags">${d.tags.map(t=>`<span>#${esc(t)}</span>`).join("")}</div>`:""}
   <div class="btns"><a class="btn-t" href="${esc(d.threads_url)}" target="_blank" rel="noopener">脆文</a><a class="btn-m" href="${esc(d.maps_url)}" target="_blank" rel="noopener">Google 地圖</a></div>
- </article>`).join("")||"<p>沒有符合條件的項目，換個篩選試試。</p>";
+ </article>`).join("")
+ :`<div class="state"><div class="big">🗺️</div><p>沒有符合條件的項目，換個篩選或關鍵字試試。</p></div>`;
 }
-fetch("data.json").then(r=>r.json()).then(d=>{
+fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(d=>{
  DATA=d;
+ const food=d.filter(x=>x.type==="美食").length,spot=d.length-food;
+ $("stats").innerHTML=
+  `<div class="stat"><b>${d.length}</b><span>總收錄</span></div>`+
+  `<div class="stat"><b>${food}</b><span>🍜 美食</span></div>`+
+  `<div class="stat"><b>${spot}</b><span>📷 景點</span></div>`+
+  `<div class="stat"><b>5</b><span>縣市</span></div>`;
  fill("f-city",d.map(x=>x.city));fill("f-sub",d.map(x=>x.subcategory));fill("f-tag",d.flatMap(x=>x.tags||[]));
- const chips=$("city-chips");
- ["",...new Set(d.map(x=>x.city))].forEach(c=>{const b=document.createElement("button");b.className="chip";b.dataset.city=c;b.textContent=c||"全部";b.onclick=()=>{$("f-city").value=c;render();};chips.appendChild(b);});
+ const chips=$("city-chips"),counts={};
+ d.forEach(x=>counts[x.city]=(counts[x.city]||0)+1);
+ ["",...new Set(d.map(x=>x.city))].forEach(c=>{
+   const b=document.createElement("button");b.className="chip";b.dataset.city=c;
+   b.innerHTML=esc(c||"全部縣市")+`<small>${c?counts[c]:d.length}</small>`;
+   b.onclick=()=>{$("f-city").value=c;render();window.scrollTo({top:document.querySelector(".bar").offsetTop,behavior:"smooth"});};
+   chips.appendChild(b);});
  ["f-city","f-type","f-sub","f-tag","f-rate","f-sort"].forEach(id=>$(id).addEventListener("change",render));
  $("f-q").addEventListener("input",render);
  render();
-}).catch(()=>{$("count").textContent="資料載入失敗，請重新整理。";});
+}).catch(()=>{$("list").innerHTML=`<div class="state"><div class="big">😵</div><p>資料載入失敗，請重新整理頁面。</p></div>`;$("count").textContent="";});
 </script>
 </body>
 </html>
